@@ -1,6 +1,7 @@
 package com.example.myapplicationpan
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
@@ -46,6 +47,16 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shop
+import androidx.compose.material.icons.filled.VolumeUp
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
@@ -331,6 +342,9 @@ fun PaginaDuolingo() {
     var horaActual  by remember { mutableStateOf("") }
     var fechaActual by remember { mutableStateOf("") }
 
+    val context = LocalContext.current   // ← AGREGAR ESTA LÍNEA
+
+
     LaunchedEffect(Unit) {
         while (true) {
             val ahora = Calendar.getInstance()
@@ -375,7 +389,7 @@ fun PaginaDuolingo() {
                 Text(
                     text       = fechaActual,
                     fontSize   = 16.sp,
-                    color      = Color.White.copy(alpha = 0.80f),
+                    color      = Color.Black.copy(alpha = 0.80f),
                     fontWeight = FontWeight.Light,
                     textAlign  = TextAlign.Center
                 )
@@ -390,7 +404,44 @@ fun PaginaDuolingo() {
                 )
             }
 
-            // Imagen Duolingo abajo
+            // Bloque medio: buscador Google
+            OutlinedButton(
+                {
+                    val intent = Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.google.com"))
+                    context.startActivity(intent)
+                }, Modifier
+                    .fillMaxWidth(0.90f)
+                    .height(50.dp), shape  = RoundedCornerShape(30.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.40f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.White.copy(alpha = 0.12f)
+                )
+            ) {
+                Row(
+                    verticalAlignment     = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    // Letras "G" con color google
+                    Text("G", color = Color(0xFF4285F4), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("o", color = Color(0xFFEA4335), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("o", color = Color(0xFFFBBC05), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("g", color = Color(0xFF4285F4), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("l", color = Color(0xFF34A853), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("e", color = Color(0xFFEA4335), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Icon(
+                        imageVector        = Icons.Default.Search,
+                        contentDescription = "Buscar",
+                        tint               = Color.White.copy(alpha = 0.70f),
+                        modifier           = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+// Imagen Duolingo abajo (sin cambios)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text          = "Mi racha",
@@ -405,9 +456,8 @@ fun PaginaDuolingo() {
                     contentDescription = "Racha Duolingo",
                     modifier           = Modifier
                         .fillMaxWidth(0.72f)
-                        .aspectRatio(3f / 4f)
                         .clip(RoundedCornerShape(24.dp)),
-                    contentScale       = ContentScale.Crop
+                    contentScale       = ContentScale.Fit
                 )
             }
         }
@@ -448,7 +498,7 @@ fun PaginaAccesosDirectos(navController: NavController) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text          = " ",//"Accesos Directos",
+                text          = " ",
                 fontSize      = 26.sp,
                 color         = Color.White,
                 fontWeight    = FontWeight.SemiBold,
@@ -457,59 +507,133 @@ fun PaginaAccesosDirectos(navController: NavController) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Calculadora — Icons.Default.Calculate
-            BotonAcceso(
-                label  = "Calculadora",
-                icono  = {
-                    Icon(
-                        imageVector        = Icons.Default.Calculate,
-                        contentDescription = "Calculadora",
-                        tint               = Color.White,
-                        modifier           = Modifier.size(30.dp)
+            // ── Cuadrícula de 2 columnas ──────────────────────────────
+            LazyVerticalGrid(
+                columns            = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement   = Arrangement.spacedBy(16.dp),
+                modifier           = Modifier.fillMaxWidth()
+            ) {
+                item {
+                    BotonAcceso(
+                        label  = "Calculadora",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.Calculate,
+                                contentDescription = "Calculadora",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        onClick = { navController.navigate("Calculadora") }
                     )
-                },
-                onClick = { navController.navigate("Calculadora") }
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Llamada — Icons.Default.Phone
-            BotonAcceso(
-                label  = "Llamada",
-                icono  = {
-                    Icon(
-                        imageVector        = Icons.Default.Phone,
-                        contentDescription = "Llamada",
-                        tint               = Color.White,
-                        modifier           = Modifier.size(30.dp)
-                    )
-                },
-                onClick = {
-                    val intent = Intent(Intent.ACTION_DIAL)
-                    context.startActivity(intent)
                 }
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Cámara — Icons.Default.CameraAlt
-            BotonAcceso(
-                label  = "Cámara",
-                icono  = {
-                    Icon(
-                        imageVector        = Icons.Default.CameraAlt,
-                        contentDescription = "Cámara",
-                        tint               = Color.White,
-                        modifier           = Modifier.size(30.dp)
+                item {
+                    BotonAcceso(
+                        label  = "Llamada",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.Phone,
+                                contentDescription = "Llamada",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        // En PaginaAccesosDirectos, botón Llamada:
+                        onClick = { navController.navigate("Llamada") }
                     )
-                },
-                onClick = { navController.navigate("Camara") }
-            )
+                }
+                item {
+                    BotonAcceso(
+                        label  = "Cámara",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.CameraAlt,
+                                contentDescription = "Cámara",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        onClick = { navController.navigate("Camara") }
+                    )
+                }
+
+                // Agrega más item { BotonAcceso(...) } aquí fácilmente
+
+                // YouTube
+                item {
+                    BotonAcceso(
+                        label  = "YouTube",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.PlayArrow,
+                                contentDescription = "YouTube",
+                                tint               = Color(0xFFFF0000),
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW,
+                                Uri.parse("vnd.youtube://"))
+                                .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                            try { context.startActivity(intent) }
+                            catch (e: Exception) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://www.youtube.com")))
+                            }
+                        }
+                    )
+                }
+
+// Play Store
+                item {
+                    BotonAcceso(
+                        label  = "Play Store",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.Shop,
+                                contentDescription = "Play Store",
+                                tint               = Color(0xFF00C853),
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW,
+                                Uri.parse("market://search?q=apps"))
+                            try { context.startActivity(intent) }
+                            catch (e: Exception) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("https://play.google.com/store")))
+                            }
+                        }
+                    )
+                }
+
+// Classroom
+                item {
+                    BotonAcceso(
+                        label  = "Classroom",
+                        icono  = {
+                            Icon(
+                                imageVector        = Icons.Default.School,
+                                contentDescription = "Classroom",
+                                tint               = Color(0xFF1A73E8),
+                                modifier           = Modifier.size(36.dp)
+                            )
+                        },
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW,
+                                Uri.parse("https://classroom.google.com"))
+                            context.startActivity(intent)
+                        }
+                    )
+                }
+            }
         }
     }
 }
 
-// Componente reutilizable para cada botón de acceso
+// ── Botón cuadrado reutilizable ───────────────────────────────────────────────
 @Composable
 fun BotonAcceso(
     label  : String,
@@ -519,22 +643,29 @@ fun BotonAcceso(
     Button(
         onClick  = onClick,
         modifier = Modifier
-            .fillMaxWidth()
-            .height(62.dp),
+            .aspectRatio(1f)          // fuerza forma cuadrada
+            .fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.White.copy(alpha = 0.15f)
         ),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f)),
         shape  = RoundedCornerShape(18.dp)
     ) {
-        icono()
-        Spacer(modifier = Modifier.width(14.dp))
-        Text(
-            text       = label,
-            color      = Color.White,
-            fontSize   = 18.sp,
-            fontWeight = FontWeight.Medium
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier            = Modifier.fillMaxSize()
+        ) {
+            icono()
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text       = label,
+                color      = Color.White,
+                fontSize   = 15.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign  = TextAlign.Center
+            )
+        }
     }
 }
 
@@ -934,6 +1065,228 @@ fun PantallaCamara(navController: NavController) {
     }
 }
 
+// Nueva pantalla de llamada simulada
+@Composable
+fun PantallaLlamada(navController: NavController) {
+
+    var estado        by remember { mutableStateOf("Marcando…") }
+    var segundos      by remember { mutableStateOf(0) }
+    var llamandoActivo by remember { mutableStateOf(false) }
+    var marcado       by remember { mutableStateOf("") }
+    var silenciado    by remember { mutableStateOf(false) }
+    var altavoz       by remember { mutableStateOf(false) }
+
+    // Simulación: después de 2 s pasa a "En llamada"
+    LaunchedEffect(Unit) {
+        delay(2000L)
+        estado = "En llamada"
+        llamandoActivo = true
+    }
+
+    // Cronómetro
+    LaunchedEffect(llamandoActivo) {
+        if (llamandoActivo) {
+            while (true) {
+                delay(1000L)
+                segundos++
+            }
+        }
+    }
+
+    val duracion = String.format(
+        Locale.getDefault(),
+        "%02d:%02d",
+        segundos / 60,
+        segundos % 60
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF121212))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+
+            // ── Bloque superior ──────────────────────────────────────
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(top = 40.dp)
+            ) {
+                // Avatar
+                Box(
+                    modifier = Modifier
+                        .size(110.dp)
+                        .background(Color(0xFF2C2C2E), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector        = Icons.Default.Phone,
+                        contentDescription = null,
+                        tint               = Color.White.copy(alpha = 0.55f),
+                        modifier           = Modifier.size(52.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                // Número marcado o nombre
+                Text(
+                    text       = if (marcado.isEmpty()) "Número desconocido" else marcado,
+                    fontSize   = 28.sp,
+                    color      = Color.White,
+                    fontWeight = FontWeight.Light,
+                    textAlign  = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text     = if (llamandoActivo) duracion else estado,
+                    fontSize = 16.sp,
+                    color    = Color.White.copy(alpha = 0.55f)
+                )
+            }
+
+            // ── Teclado de marcado numérico ───────────────────────────
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+
+                // Display del número escrito
+                if (marcado.isNotEmpty()) {
+                    Text(
+                        text      = marcado,
+                        fontSize  = 26.sp,
+                        color     = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier  = Modifier.padding(bottom = 12.dp)
+                    )
+                }
+
+                // Teclado 3×4
+                val teclas = listOf(
+                    listOf("1","2","3"),
+                    listOf("4","5","6"),
+                    listOf("7","8","9"),
+                    listOf("*","0","#")
+                )
+
+                teclas.forEach { fila ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    ) {
+                        fila.forEach { digito ->
+                            OutlinedButton(
+                                onClick  = { marcado += digito },
+                                modifier = Modifier.size(72.dp),
+                                shape    = CircleShape,
+                                border   = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                                colors   = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White.copy(alpha = 0.08f)
+                                ),
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
+                                Text(
+                                    text      = digito,
+                                    fontSize  = 22.sp,
+                                    color     = Color.White,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Fila botones: silencio | COLGAR | altavoz
+                Row(
+                    modifier              = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment     = Alignment.CenterVertically
+                ) {
+                    // Silencio
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(
+                            onClick  = { silenciado = !silenciado },
+                            modifier = Modifier
+                                .size(60.dp)
+                                .background(
+                                    color  = if (silenciado) Color.White.copy(alpha = 0.25f)
+                                    else Color.White.copy(alpha = 0.10f),
+                                    shape  = CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector        = if (silenciado)
+                                    Icons.Default.MicOff
+                                else Icons.Default.Mic,
+                                contentDescription = "Silencio",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Silencio", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
+                    }
+
+                    // COLGAR
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(
+                            onClick  = { navController.popBackStack() },
+                            modifier = Modifier
+                                .size(72.dp)
+                                .background(Color(0xFFE53935), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector        = Icons.Default.CallEnd,
+                                contentDescription = "Colgar",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(34.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Colgar", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
+                    }
+
+                    // Altavoz
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(
+                            onClick  = { altavoz = !altavoz },
+                            modifier = Modifier
+                                .size(60.dp)
+                                .background(
+                                    color  = if (altavoz) Color.White.copy(alpha = 0.25f)
+                                    else Color.White.copy(alpha = 0.10f),
+                                    shape  = CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector        = Icons.Default.VolumeUp,
+                                contentDescription = "Altavoz",
+                                tint               = Color.White,
+                                modifier           = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Altavoz", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
+                    }
+                }
+            }
+        }
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // NAVEGACIÓN
 // ─────────────────────────────────────────────────────────────────────────────
@@ -946,6 +1299,7 @@ fun Navegacion() {
         composable("Principal")   { PantallaPrincipal(navController) }
         composable("Calculadora") { PantallaCalculadora(navController) }
         composable("Camara")      { PantallaCamara(navController) }
+        composable("Llamada")     { PantallaLlamada(navController) }
     }
 }
 

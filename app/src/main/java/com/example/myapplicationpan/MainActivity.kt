@@ -20,27 +20,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.FlashlightOn
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.SwitchCamera
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -49,14 +44,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.material.icons.filled.CallEnd
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shop
-import androidx.compose.material.icons.filled.VolumeUp
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
@@ -281,8 +268,102 @@ fun PantallaBloqueo(navController: NavController) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DOCK INFERIOR — 4 iconos estilo iOS (Mensajes, CameraFront, Camara, Teléfono)
+// ─────────────────────────────────────────────────────────────────────────────
+@Composable
+fun DockInferior() {
+    val context = LocalContext.current
+
+    val iconosDock = listOf(
+        Triple(Icons.Default.Chat,        "Mensajes", "sms:"),
+        Triple(Icons.Default.CameraFront, "Selfie",   MediaStore.ACTION_IMAGE_CAPTURE),
+        Triple(Icons.Default.Camera,      "Cámara",   MediaStore.ACTION_IMAGE_CAPTURE),
+        Triple(Icons.Default.Phone,       "Teléfono", "tel:")
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFD1D1D6))
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        iconosDock.forEach { (icono, label, accion) ->
+            IconButton(
+                onClick = {
+                    try {
+                        when {
+                            accion == MediaStore.ACTION_IMAGE_CAPTURE -> {
+                                context.startActivity(Intent(accion))
+                            }
+                            accion.startsWith("sms:") -> {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(accion)))
+                            }
+                            accion.startsWith("tel:") -> {
+                                context.startActivity(Intent(Intent.ACTION_DIAL))
+                            }
+                            else -> {}
+                        }
+                    } catch (_: Exception) {}
+                },
+                modifier = Modifier
+                    .size(62.dp)
+                    .background(Color(0xFFE5E5EA), RoundedCornerShape(16.dp))
+            ) {
+                Icon(
+                    imageVector = icono,
+                    contentDescription = label,
+                    tint = Color(0xFF1C1C1E),
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOTÓN BUSCAR — pill centrado sobre el dock
+// ─────────────────────────────────────────────────────────────────────────────
+@Composable
+fun BotonBuscar() {
+    val context = LocalContext.current
+
+    Button(
+        onClick = {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")))
+            } catch (_: Exception) {}
+        },
+        modifier = Modifier
+            .height(44.dp)
+            .width(180.dp),
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFFE5E5EA).copy(alpha = 0.92f)
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Search,
+            contentDescription = "Buscar",
+            tint = Color(0xFF3A3A3C),
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = "Buscar",
+            color = Color(0xFF3A3A3C),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // PAGER PRINCIPAL — 3 páginas deslizables
-//   0 → PaginaDuolingo   (lo primero al desbloquear)
+//   0 → PaginaDuolingo
 //   1 → PaginaAccesosDirectos
 //   2 → PaginaRoku
 // ─────────────────────────────────────────────────────────────────────────────
@@ -295,55 +376,67 @@ fun PantallaPrincipal(navController: NavController) {
         pageCount   = { 3 }
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
 
-        HorizontalPager(
-            state    = pagerState,
-            modifier = Modifier.fillMaxSize()
-        ) { pagina ->
-            when (pagina) {
-                0 -> PaginaDuolingo()
-                1 -> PaginaAccesosDirectos(navController)
-                2 -> PaginaRoku()
+        Box(modifier = Modifier.weight(1f)) {
+
+            HorizontalPager(
+                state    = pagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { pagina ->
+                when (pagina) {
+                    0 -> PaginaDuolingo()
+                    1 -> PaginaAccesosDirectos(navController)
+                    2 -> PaginaRoku()
+                }
             }
-        }
 
-        // Puntitos indicadores centrados al fondo
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            repeat(3) { index ->
-                val activo = pagerState.currentPage == index
-                Box(
-                    modifier = Modifier
-                        .size(if (activo) 10.dp else 7.dp)
-                        .background(
-                            color = if (activo) Color.White else Color.White.copy(alpha = 0.40f),
-                            shape = CircleShape
+            // Puntitos indicadores + botón Buscar, centrados sobre el dock
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                BotonBuscar()
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(3) { index ->
+                        val activo = pagerState.currentPage == index
+                        Box(
+                            modifier = Modifier
+                                .size(if (activo) 9.dp else 6.dp)
+                                .background(
+                                    color = if (activo) Color(0xFF3A3A3C)
+                                    else Color(0xFF3A3A3C).copy(alpha = 0.35f),
+                                    shape = CircleShape
+                                )
                         )
-                )
+                    }
+                }
             }
         }
+
+        // Dock inferior fijo
+        DockInferior()
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PÁGINA 0 — Duolingo
-// Fondo: imgsnpy | Encima: fecha arriba, hora, imagen duolingo.jpg abajo
-// ───────────────────────────────────────────────────────────────────────────
+// Fondo: imgsnpy claro | fecha, hora, buscador Google, widget Duolingo
+// ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun PaginaDuolingo() {
 
     var horaActual  by remember { mutableStateOf("") }
     var fechaActual by remember { mutableStateOf("") }
-
-    val context = LocalContext.current   // ← AGREGAR ESTA LÍNEA
-
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -354,7 +447,7 @@ fun PaginaDuolingo() {
                 ahora.get(Calendar.MINUTE)
             )
             fechaActual = SimpleDateFormat(
-                "EEEE, d 'de' MMMM", Locale("es")
+                "EEE d 'de' MMM", Locale("es")
             ).format(ahora.time)
             delay(1000L)
         }
@@ -369,94 +462,128 @@ fun PaginaDuolingo() {
             contentScale       = ContentScale.Crop
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(top = 36.dp, bottom = 80.dp),
+                .padding(horizontal = 20.dp)
+                .padding(top = 8.dp, bottom = 100.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Bloque superior: fecha + hora
+            // Fecha + Hora estilizada
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text       = fechaActual,
-                    fontSize   = 16.sp,
-                    color      = Color.Black.copy(alpha = 0.80f),
-                    fontWeight = FontWeight.Light,
+                    fontSize   = 15.sp,
+                    color      = Color(0xFF3A3A3C),
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.5.sp,
                     textAlign  = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text          = horaActual,
-                    fontSize      = 72.sp,
-                    color         = Color.White,
-                    fontWeight    = FontWeight.Thin,
-                    letterSpacing = 4.sp,
-                    textAlign     = TextAlign.Center
-                )
-            }
-
-            // Bloque medio: buscador Google
-            OutlinedButton(
-                {
-                    val intent = Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://www.google.com"))
-                    context.startActivity(intent)
-                }, Modifier
-                    .fillMaxWidth(0.90f)
-                    .height(50.dp), shape  = RoundedCornerShape(30.dp),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.40f)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White.copy(alpha = 0.12f)
-                )
-            ) {
-                Row(
-                    verticalAlignment     = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    // Letras "G" con color google
-                    Text("G", color = Color(0xFF4285F4), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("o", color = Color(0xFFEA4335), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("o", color = Color(0xFFFBBC05), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("g", color = Color(0xFF4285F4), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("l", color = Color(0xFF34A853), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("e", color = Color(0xFFEA4335), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Icon(
-                        imageVector        = Icons.Default.Search,
-                        contentDescription = "Buscar",
-                        tint               = Color.White.copy(alpha = 0.70f),
-                        modifier           = Modifier.size(20.dp)
+                Spacer(modifier = Modifier.height(2.dp))
+                // Horas y minutos separados con dos puntos pulsantes
+                val partes = horaActual.split(":")
+                val horas   = partes.getOrElse(0) { "00" }
+                val minutos = partes.getOrElse(1) { "00" }
+                var colonVisible by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    while (true) { delay(500L); colonVisible = !colonVisible }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text          = horas,
+                        fontSize      = 96.sp,
+                        color         = Color(0xFF1C1C1E),
+                        fontWeight    = FontWeight.ExtraLight,
+                        letterSpacing = (-2).sp
+                    )
+                    Text(
+                        text      = ":",
+                        fontSize  = 80.sp,
+                        color     = if (colonVisible) Color(0xFF1C1C1E) else Color(0xFF1C1C1E).copy(alpha = 0.15f),
+                        fontWeight = FontWeight.Thin,
+                        modifier  = Modifier.padding(horizontal = 4.dp)
+                    )
+                    Text(
+                        text          = minutos,
+                        fontSize      = 96.sp,
+                        color         = Color(0xFF1C1C1E),
+                        fontWeight    = FontWeight.ExtraLight,
+                        letterSpacing = (-2).sp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            // Buscador Google estilo widget
+            Button(
+                onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")))
+                    } catch (_: Exception) {}
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White.copy(alpha = 0.88f)
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp)
+            ) {
+                // Logo G de Google
+                Text("G", color = Color(0xFF4285F4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("o", color = Color(0xFFEA4335), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("o", color = Color(0xFFFBBC05), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("g", color = Color(0xFF4285F4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("l", color = Color(0xFF34A853), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("e", color = Color(0xFFEA4335), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Mic,    "Voz",   tint = Color(0xFF5F6368), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Search, "Buscar",tint = Color(0xFF5F6368), modifier = Modifier.size(20.dp))
+                }
+            }
 
-// Imagen Duolingo abajo (sin cambios)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Widget Duolingo
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF6A0DAD), RoundedCornerShape(24.dp))
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🔥", fontSize = 20.sp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text       = "281 días",
+                        fontSize   = 26.sp,
+                        color      = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text          = "Mi racha",
-                    fontSize      = 13.sp,
-                    color         = Color.White.copy(alpha = 0.60f),
-                    fontWeight    = FontWeight.Light,
-                    letterSpacing = 2.sp
+                    text  = "¡Duo te espera!",
+                    fontSize = 14.sp,
+                    color = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Image(
                     painter            = painterResource(id = R.drawable.duolingo),
                     contentDescription = "Racha Duolingo",
                     modifier           = Modifier
-                        .fillMaxWidth(0.72f)
-                        .clip(RoundedCornerShape(24.dp)),
+                        .fillMaxWidth(0.80f)
+                        .clip(RoundedCornerShape(16.dp)),
                     contentScale       = ContentScale.Fit
                 )
             }
@@ -466,7 +593,8 @@ fun PaginaDuolingo() {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PÁGINA 1 — Accesos Directos
-// Fondo: imgsnpy | Botones con vector assets: Calculate, Phone, CameraAlt
+// Fondo: imgsnpy claro | Botones estilo iOS (gris claro, redondeados)
+// Llamada y Cámara redirigen con Intent
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun PaginaAccesosDirectos(navController: NavController) {
@@ -482,149 +610,132 @@ fun PaginaAccesosDirectos(navController: NavController) {
             contentScale       = ContentScale.Crop
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.50f))
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = 24.dp)
+                .padding(top = 140.dp, bottom = 110.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text          = " ",
-                fontSize      = 26.sp,
-                color         = Color.White,
-                fontWeight    = FontWeight.SemiBold,
-                letterSpacing = 1.sp
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            // ── Cuadrícula de 2 columnas ──────────────────────────────
             LazyVerticalGrid(
-                columns            = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement   = Arrangement.spacedBy(16.dp),
-                modifier           = Modifier.fillMaxWidth()
+                columns               = GridCells.Fixed(3),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement   = Arrangement.spacedBy(14.dp),
+                modifier              = Modifier.fillMaxWidth(),
+                userScrollEnabled     = false
             ) {
+                // Calculadora
                 item {
-                    BotonAcceso(
-                        label  = "Calculadora",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "Calculadora",
+                        icono   = {
                             Icon(
                                 imageVector        = Icons.Default.Calculate,
                                 contentDescription = "Calculadora",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(36.dp)
+                                tint               = Color(0xFF1C1C1E),
+                                modifier           = Modifier.size(34.dp)
                             )
                         },
                         onClick = { navController.navigate("Calculadora") }
                     )
                 }
+                // Llamada → Intent directo al marcador
                 item {
-                    BotonAcceso(
-                        label  = "Llamada",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "Teléfono",
+                        icono   = {
                             Icon(
                                 imageVector        = Icons.Default.Phone,
-                                contentDescription = "Llamada",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(36.dp)
+                                contentDescription = "Teléfono",
+                                tint               = Color(0xFF34C759),
+                                modifier           = Modifier.size(34.dp)
                             )
                         },
-                        // En PaginaAccesosDirectos, botón Llamada:
-                        onClick = { navController.navigate("Llamada") }
+                        onClick = {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_DIAL))
+                            } catch (_: Exception) {}
+                        }
                     )
                 }
+                // Cámara → Intent directo a la cámara del sistema
                 item {
-                    BotonAcceso(
-                        label  = "Cámara",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "Cámara",
+                        icono   = {
                             Icon(
-                                imageVector        = Icons.Default.CameraAlt,
+                                imageVector        = Icons.Default.Camera,
                                 contentDescription = "Cámara",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(36.dp)
+                                tint               = Color(0xFF1C1C1E),
+                                modifier           = Modifier.size(34.dp)
                             )
                         },
-                        onClick = { navController.navigate("Camara") }
+                        onClick = {
+                            try {
+                                context.startActivity(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
+                            } catch (_: Exception) {}
+                        }
                     )
                 }
-
-                // Agrega más item { BotonAcceso(...) } aquí fácilmente
-
                 // YouTube
                 item {
-                    BotonAcceso(
-                        label  = "YouTube",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "YouTube",
+                        icono   = {
                             Icon(
                                 imageVector        = Icons.Default.PlayArrow,
                                 contentDescription = "YouTube",
                                 tint               = Color(0xFFFF0000),
-                                modifier           = Modifier.size(36.dp)
+                                modifier           = Modifier.size(38.dp)
                             )
                         },
                         onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW,
-                                Uri.parse("vnd.youtube://"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube://"))
                                 .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                             try { context.startActivity(intent) }
-                            catch (e: Exception) {
-                                context.startActivity(Intent(Intent.ACTION_VIEW,
-                                    Uri.parse("https://www.youtube.com")))
+                            catch (_: Exception) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
                             }
                         }
                     )
                 }
-
-// Play Store
+                // Play Store
                 item {
-                    BotonAcceso(
-                        label  = "Play Store",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "Play Store",
+                        icono   = {
                             Icon(
                                 imageVector        = Icons.Default.Shop,
                                 contentDescription = "Play Store",
                                 tint               = Color(0xFF00C853),
-                                modifier           = Modifier.size(36.dp)
+                                modifier           = Modifier.size(34.dp)
                             )
                         },
                         onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW,
-                                Uri.parse("market://search?q=apps"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=apps"))
                             try { context.startActivity(intent) }
-                            catch (e: Exception) {
-                                context.startActivity(Intent(Intent.ACTION_VIEW,
-                                    Uri.parse("https://play.google.com/store")))
+                            catch (_: Exception) {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store")))
                             }
                         }
                     )
                 }
-
-// Classroom
+                // Classroom
                 item {
-                    BotonAcceso(
-                        label  = "Classroom",
-                        icono  = {
+                    BotonAccesoIOS(
+                        label   = "Classroom",
+                        icono   = {
                             Icon(
                                 imageVector        = Icons.Default.School,
                                 contentDescription = "Classroom",
                                 tint               = Color(0xFF1A73E8),
-                                modifier           = Modifier.size(36.dp)
+                                modifier           = Modifier.size(34.dp)
                             )
                         },
                         onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://classroom.google.com"))
-                            context.startActivity(intent)
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://classroom.google.com")))
                         }
                     )
                 }
@@ -633,9 +744,9 @@ fun PaginaAccesosDirectos(navController: NavController) {
     }
 }
 
-// ── Botón cuadrado reutilizable ───────────────────────────────────────────────
+// ── Botón cuadrado estilo iOS ─────────────────────────────────────────────────
 @Composable
-fun BotonAcceso(
+fun BotonAccesoIOS(
     label  : String,
     icono  : @Composable () -> Unit,
     onClick: () -> Unit
@@ -643,13 +754,14 @@ fun BotonAcceso(
     Button(
         onClick  = onClick,
         modifier = Modifier
-            .aspectRatio(1f)          // fuerza forma cuadrada
+            .aspectRatio(1f)
             .fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.White.copy(alpha = 0.15f)
+            containerColor = Color(0xFFE5E5EA)
         ),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f)),
-        shape  = RoundedCornerShape(18.dp)
+        shape  = RoundedCornerShape(22.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
+        contentPadding = PaddingValues(0.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -657,21 +769,21 @@ fun BotonAcceso(
             modifier            = Modifier.fillMaxSize()
         ) {
             icono()
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text       = label,
-                color      = Color.White,
-                fontSize   = 15.sp,
+                color      = Color(0xFF1C1C1E),
+                fontSize   = 12.sp,
                 fontWeight = FontWeight.Medium,
-                textAlign  = TextAlign.Center
+                textAlign  = TextAlign.Center,
+                maxLines   = 1
             )
         }
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PÁGINA 2 — Roku
-// Fondo: imgsnpy | Encima: imagen roku.jpg con proporción 16:9
+// PÁGINA 2 — Roku (control remoto real sobre fondo Snoopy)
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun PaginaRoku() {
@@ -685,47 +797,138 @@ fun PaginaRoku() {
             contentScale       = ContentScale.Crop
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.42f))
-        )
-
+        // Panel del control remoto centrado
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 80.dp),
+                .fillMaxWidth(0.88f)
+                .align(Alignment.Center)
+                .background(Color(0xFF1A1A2E).copy(alpha = 0.93f), RoundedCornerShape(24.dp))
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text          = "Roku",
-                fontSize      = 14.sp,
-                color         = Color.White.copy(alpha = 0.60f),
-                fontWeight    = FontWeight.Light,
-                letterSpacing = 3.sp
+                text       = "Dispositivo Roku (SIN CONEXIÓN)",
+                color      = Color.White,
+                fontSize   = 14.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign  = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            // Fila 1: Atrás, *, Replay, Home
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BtnRoku(icono = Icons.AutoMirrored.Filled.ArrowBack,  label = "Atrás")
+                BtnRoku(icono = Icons.Default.Star,                   label = "Star")
+                BtnRoku(icono = Icons.Default.Replay,                 label = "Replay")
+                BtnRoku(icono = Icons.Default.Home,                   label = "Home")
+            }
 
-            Image(
-                painter            = painterResource(id = R.drawable.roku),
-                contentDescription = "Roku",
-                modifier           = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentScale       = ContentScale.Crop
-            )
+            // D-Pad
+            Box(
+                modifier = Modifier.size(180.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                // Fondo del D-Pad
+                Box(
+                    modifier = Modifier
+                        .size(180.dp)
+                        .background(Color(0xFF2D2D5E), CircleShape)
+                )
+
+                // Botón arriba
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(52.dp)
+                        .align(Alignment.TopCenter)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowUp, "Arriba", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                // Botón izquierda
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(52.dp)
+                        .align(Alignment.CenterStart)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowLeft, "Izquierda", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                // Botón OK central
+                Button(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(60.dp)
+                        .align(Alignment.Center),
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3D3D7A)),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text("OK", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                // Botón derecha
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(52.dp)
+                        .align(Alignment.CenterEnd)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowRight, "Derecha", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                // Botón abajo
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(52.dp)
+                        .align(Alignment.BottomCenter)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowDown, "Abajo", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+            }
+
+            // Fila 2: Rebobinar, Play/Pausa, Avanzar
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BtnRokuWide(icono = Icons.Default.FastRewind,  label = "Rebobinar")
+                BtnRokuWide(icono = Icons.Default.PlayArrow,   label = "Play/Pausa")
+                BtnRokuWide(icono = Icons.Default.FastForward, label = "Avanzar")
+            }
         }
+    }
+}
+
+// ── Botón cuadrado del Roku ───────────────────────────────────────────────────
+@Composable
+fun BtnRoku(icono: ImageVector, label: String, size: Dp = 62.dp) {
+    IconButton(
+        onClick  = {},
+        modifier = Modifier
+            .size(size)
+            .background(Color(0xFF2A2A4A), RoundedCornerShape(12.dp))
+    ) {
+        Icon(icono, label, tint = Color.White, modifier = Modifier.size(24.dp))
+    }
+}
+
+// ── Botón ancho del Roku (transporte) ────────────────────────────────────────
+@Composable
+fun BtnRokuWide(icono: ImageVector, label: String) {
+    IconButton(
+        onClick  = {},
+        modifier = Modifier
+            .size(width = 84.dp, height = 56.dp)
+            .background(Color(0xFF2A2A4A), RoundedCornerShape(12.dp))
+    ) {
+        Icon(icono, label, tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CALCULADORA FUNCIONAL
-// Barra superior con ArrowBack ←
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun PantallaCalculadora(navController: NavController) {
@@ -777,7 +980,6 @@ fun PantallaCalculadora(navController: NavController) {
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Barra superior con ← ArrowBack
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -801,7 +1003,6 @@ fun PantallaCalculadora(navController: NavController) {
             )
         }
 
-        // Display
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -823,7 +1024,6 @@ fun PantallaCalculadora(navController: NavController) {
             }
         }
 
-        // Teclado
         LazyColumn(
             modifier              = Modifier
                 .fillMaxWidth()
@@ -880,415 +1080,7 @@ fun PantallaCalculadora(navController: NavController) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CÁMARA INTERNA
-// Viewfinder simulado | PhotoCamera = disparar | SwitchCamera = rotar
-// ArrowBack ← para volver
-// ─────────────────────────────────────────────────────────────────────────────
-@Composable
-fun PantallaCamara(navController: NavController) {
-
-    val context = LocalContext.current
-
-    var camaraFrontal by remember { mutableStateOf(false) }
-    var modoFlash     by remember { mutableStateOf(false) }
-    var fotoTomada    by remember { mutableStateOf(false) }
-    var contadorFotos by remember { mutableStateOf(0) }
-
-    LaunchedEffect(fotoTomada) {
-        if (fotoTomada) { delay(200L); fotoTomada = false }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-    ) {
-
-        // Viewfinder — 78% superior
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.78f)
-                .align(Alignment.TopCenter)
-        ) {
-            Image(
-                painter = painterResource(
-                    id = if (camaraFrontal) R.drawable.imgsnpy else R.drawable.montana
-                ),
-                contentDescription = "Viewfinder",
-                modifier           = Modifier.fillMaxSize(),
-                contentScale       = ContentScale.Crop
-            )
-
-            // Flash visual
-            if (fotoTomada) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.White.copy(alpha = 0.65f))
-                )
-            }
-
-            // Cuadro de enfoque
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .align(Alignment.Center)
-            ) {
-                val grosor = 2.dp
-                val lado   = 20.dp
-                val blanco = Color.White.copy(alpha = 0.90f)
-                Box(Modifier.size(lado, grosor).background(blanco).align(Alignment.TopStart))
-                Box(Modifier.size(grosor, lado).background(blanco).align(Alignment.TopStart))
-                Box(Modifier.size(lado, grosor).background(blanco).align(Alignment.TopEnd))
-                Box(Modifier.size(grosor, lado).background(blanco).align(Alignment.TopEnd))
-                Box(Modifier.size(lado, grosor).background(blanco).align(Alignment.BottomStart))
-                Box(Modifier.size(grosor, lado).background(blanco).align(Alignment.BottomStart))
-                Box(Modifier.size(lado, grosor).background(blanco).align(Alignment.BottomEnd))
-                Box(Modifier.size(grosor, lado).background(blanco).align(Alignment.BottomEnd))
-            }
-
-            // Etiqueta cámara activa
-            Text(
-                text     = if (camaraFrontal) "Frontal" else "Trasera",
-                fontSize = 12.sp,
-                color    = Color.White.copy(alpha = 0.75f),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = 8.dp)
-                    .background(Color.Black.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            )
-
-            // Contador de fotos
-            if (contadorFotos > 0) {
-                Text(
-                    text     = "📷 $contadorFotos",
-                    fontSize = 12.sp,
-                    color    = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .statusBarsPadding()
-                        .padding(top = 8.dp, end = 12.dp)
-                        .background(Color.Black.copy(alpha = 0.40f), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
-        }
-
-        // Panel inferior de controles
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .background(Color(0xFF0F0F0F))
-                .navigationBarsPadding()
-                .padding(vertical = 22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier              = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 36.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment     = Alignment.CenterVertically
-            ) {
-                // ← ArrowBack
-                IconButton(
-                    onClick  = { navController.popBackStack() },
-                    modifier = Modifier
-                        .size(54.dp)
-                        .background(Color.White.copy(alpha = 0.10f), CircleShape)
-                ) {
-                    Icon(
-                        imageVector        = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        tint               = Color.White,
-                        modifier           = Modifier.size(26.dp)
-                    )
-                }
-
-                // PhotoCamera — disparador
-                IconButton(
-                    onClick  = {
-                        fotoTomada = true
-                        contadorFotos++
-                        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-                        context.startActivity(intent)
-                    },
-                    modifier = Modifier
-                        .size(76.dp)
-                        .background(Color.White, CircleShape)
-                ) {
-                    Icon(
-                        imageVector        = Icons.Default.PhotoCamera,
-                        contentDescription = "Tomar foto",
-                        tint               = Color.Black,
-                        modifier           = Modifier.size(38.dp)
-                    )
-                }
-
-                // SwitchCamera — cambiar lente
-                IconButton(
-                    onClick  = { camaraFrontal = !camaraFrontal },
-                    modifier = Modifier
-                        .size(54.dp)
-                        .background(Color.White.copy(alpha = 0.10f), CircleShape)
-                ) {
-                    Icon(
-                        imageVector        = Icons.Default.SwitchCamera,
-                        contentDescription = "Cambiar cámara",
-                        tint               = Color.White,
-                        modifier           = Modifier.size(26.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            TextButton(onClick = { modoFlash = !modoFlash }) {
-                Icon(
-                    imageVector        = Icons.Default.FlashlightOn,
-                    contentDescription = "Flash",
-                    tint               = if (modoFlash) Color.Yellow else Color.White.copy(alpha = 0.45f),
-                    modifier           = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text     = if (modoFlash) "Flash ON" else "Flash OFF",
-                    color    = if (modoFlash) Color.Yellow else Color.White.copy(alpha = 0.45f),
-                    fontSize = 13.sp
-                )
-            }
-        }
-    }
-}
-
-// Nueva pantalla de llamada simulada
-@Composable
-fun PantallaLlamada(navController: NavController) {
-
-    var estado        by remember { mutableStateOf("Marcando…") }
-    var segundos      by remember { mutableStateOf(0) }
-    var llamandoActivo by remember { mutableStateOf(false) }
-    var marcado       by remember { mutableStateOf("") }
-    var silenciado    by remember { mutableStateOf(false) }
-    var altavoz       by remember { mutableStateOf(false) }
-
-    // Simulación: después de 2 s pasa a "En llamada"
-    LaunchedEffect(Unit) {
-        delay(2000L)
-        estado = "En llamada"
-        llamandoActivo = true
-    }
-
-    // Cronómetro
-    LaunchedEffect(llamandoActivo) {
-        if (llamandoActivo) {
-            while (true) {
-                delay(1000L)
-                segundos++
-            }
-        }
-    }
-
-    val duracion = String.format(
-        Locale.getDefault(),
-        "%02d:%02d",
-        segundos / 60,
-        segundos % 60
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF121212))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            // ── Bloque superior ──────────────────────────────────────
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 40.dp)
-            ) {
-                // Avatar
-                Box(
-                    modifier = Modifier
-                        .size(110.dp)
-                        .background(Color(0xFF2C2C2E), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector        = Icons.Default.Phone,
-                        contentDescription = null,
-                        tint               = Color.White.copy(alpha = 0.55f),
-                        modifier           = Modifier.size(52.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                // Número marcado o nombre
-                Text(
-                    text       = if (marcado.isEmpty()) "Número desconocido" else marcado,
-                    fontSize   = 28.sp,
-                    color      = Color.White,
-                    fontWeight = FontWeight.Light,
-                    textAlign  = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text     = if (llamandoActivo) duracion else estado,
-                    fontSize = 16.sp,
-                    color    = Color.White.copy(alpha = 0.55f)
-                )
-            }
-
-            // ── Teclado de marcado numérico ───────────────────────────
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(bottom = 8.dp)
-            ) {
-
-                // Display del número escrito
-                if (marcado.isNotEmpty()) {
-                    Text(
-                        text      = marcado,
-                        fontSize  = 26.sp,
-                        color     = Color.White,
-                        textAlign = TextAlign.Center,
-                        modifier  = Modifier.padding(bottom = 12.dp)
-                    )
-                }
-
-                // Teclado 3×4
-                val teclas = listOf(
-                    listOf("1","2","3"),
-                    listOf("4","5","6"),
-                    listOf("7","8","9"),
-                    listOf("*","0","#")
-                )
-
-                teclas.forEach { fila ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        modifier = Modifier.padding(vertical = 6.dp)
-                    ) {
-                        fila.forEach { digito ->
-                            OutlinedButton(
-                                onClick  = { marcado += digito },
-                                modifier = Modifier.size(72.dp),
-                                shape    = CircleShape,
-                                border   = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-                                colors   = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = Color.White.copy(alpha = 0.08f)
-                                ),
-                                contentPadding = PaddingValues(0.dp)
-                            ) {
-                                Text(
-                                    text      = digito,
-                                    fontSize  = 22.sp,
-                                    color     = Color.White,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Fila botones: silencio | COLGAR | altavoz
-                Row(
-                    modifier              = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment     = Alignment.CenterVertically
-                ) {
-                    // Silencio
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(
-                            onClick  = { silenciado = !silenciado },
-                            modifier = Modifier
-                                .size(60.dp)
-                                .background(
-                                    color  = if (silenciado) Color.White.copy(alpha = 0.25f)
-                                    else Color.White.copy(alpha = 0.10f),
-                                    shape  = CircleShape
-                                )
-                        ) {
-                            Icon(
-                                imageVector        = if (silenciado)
-                                    Icons.Default.MicOff
-                                else Icons.Default.Mic,
-                                contentDescription = "Silencio",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(26.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text("Silencio", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
-                    }
-
-                    // COLGAR
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(
-                            onClick  = { navController.popBackStack() },
-                            modifier = Modifier
-                                .size(72.dp)
-                                .background(Color(0xFFE53935), CircleShape)
-                        ) {
-                            Icon(
-                                imageVector        = Icons.Default.CallEnd,
-                                contentDescription = "Colgar",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(34.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text("Colgar", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
-                    }
-
-                    // Altavoz
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        IconButton(
-                            onClick  = { altavoz = !altavoz },
-                            modifier = Modifier
-                                .size(60.dp)
-                                .background(
-                                    color  = if (altavoz) Color.White.copy(alpha = 0.25f)
-                                    else Color.White.copy(alpha = 0.10f),
-                                    shape  = CircleShape
-                                )
-                        ) {
-                            Icon(
-                                imageVector        = Icons.Default.VolumeUp,
-                                contentDescription = "Altavoz",
-                                tint               = Color.White,
-                                modifier           = Modifier.size(26.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text("Altavoz", fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// NAVEGACIÓN
+// NAVEGACIÓN — sin rutas de Cámara ni Llamada internas
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
 fun Navegacion() {
@@ -1298,13 +1090,5 @@ fun Navegacion() {
         composable("Bloqueo")     { PantallaBloqueo(navController) }
         composable("Principal")   { PantallaPrincipal(navController) }
         composable("Calculadora") { PantallaCalculadora(navController) }
-        composable("Camara")      { PantallaCamara(navController) }
-        composable("Llamada")     { PantallaLlamada(navController) }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Navegacion()
 }
